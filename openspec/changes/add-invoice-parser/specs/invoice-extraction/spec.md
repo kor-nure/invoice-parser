@@ -29,11 +29,12 @@ SHALL NOT adjust any amount. (F11)
 - **WHEN** the invoice prints `19.572,00 EUR`
 - **THEN** the extracted amount is 19572.00 in EUR
 
-### Requirement: Line items make up the total
-Line items SHALL be the billed lines that make up the invoice total. When a line shows both a
-net and a tax-inclusive amount, the tax-inclusive amount SHALL be used. Tax, shipping, fee or
-discount rows shown only below the lines SHALL become line items of their own. Lines fully
-cancelled by their own discount SHALL be left out. (F6, F7)
+### Requirement: Line items as printed
+Line items SHALL be the billed items printed on the invoice, each with the amount printed
+against that item. When an item shows both a net and a tax-inclusive amount, the tax-inclusive
+amount SHALL be used. Tax, shipping or fee rows shown only below the items SHALL become line
+items of their own. Breakdown and discount rows that belong to an item, subtotal rows, and rows
+with an empty or zero amount SHALL NOT be line items. (F6, F7)
 
 #### Scenario: Tax per line
 - **WHEN** the invoice lists each line with a net value, VAT and a total amount
@@ -43,17 +44,31 @@ cancelled by their own discount SHALL be left out. (F6, F7)
 - **WHEN** the invoice lists net lines and one "VAT 20%" row above the total
 - **THEN** the net lines and a "VAT 20%" line item are returned, and they sum to the total
 
-#### Scenario: Lines cancelled by discounts
-- **WHEN** the invoice lists usage lines each cancelled by a matching discount, and one paid plan
-- **THEN** only the paid plan is a line item, and it equals the total
+#### Scenario: Items with their own discounts
+- **WHEN** the invoice lists usage items, each followed by a discount row that cancels it, and one paid plan
+- **THEN** each item is one line item with the amount printed for it, and the discount rows are not line items
 
-### Requirement: Total as printed
-The total SHALL be the final amount due printed on the invoice. When the line items do not
-add up to it, the app SHALL still show both as printed and SHALL NOT change either. (F7)
+#### Scenario: Blank and zero rows
+- **WHEN** the item table has blank rows with `0.00` after the real items
+- **THEN** those rows are not line items
+
+### Requirement: Total as printed, calculated when missing
+The total SHALL be the final amount due printed on the invoice, even when the line items do
+not add up to it. When the invoice prints no usable total (missing, blank, a dash, or zero
+while the line items are not zero), the total SHALL be the sum of the line items, rounded to 2
+decimals, and the result SHALL say that it was calculated. (F7)
 
 #### Scenario: Lines do not add up
 - **WHEN** the extracted lines sum to 100.00 and the invoice prints a total of 105.00
-- **THEN** the app shows the lines as extracted and a total of 105.00
+- **THEN** the app shows the lines as extracted and a total of 105.00, not calculated
+
+#### Scenario: Invoice prints no total
+- **WHEN** the lines are 12.00, 46.00, 1.00, 220.00 and 363.00 and the balance due is blank or a dash
+- **THEN** the total is 642.00 and the result says it was calculated
+
+#### Scenario: Invoice prints a zero total
+- **WHEN** the lines sum to 642.00 and the invoice prints a total of 0.00
+- **THEN** the total is 642.00 and the result says it was calculated
 
 ### Requirement: Detect the source currency without guessing
 The source currency SHALL be a 3-letter ISO 4217 code taken from the invoice: an explicit
@@ -79,8 +94,8 @@ dollar currency. When nothing on the invoice states the currency, the result SHA
 
 ### Requirement: Refuse invalid or empty results
 The server SHALL validate the model output against a fixed schema. When the output does not
-match, or the file has no line items or total, the app SHALL show an error instead of a
-partial result. (F17)
+match, or the file has no line items, the app SHALL show an error instead of a partial
+result. (F17)
 
 #### Scenario: Not an invoice
 - **WHEN** the user uploads a PDF that is not an invoice

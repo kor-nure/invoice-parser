@@ -42,6 +42,18 @@ date. The date SHALL be the one Frankfurter returns, since its rates are daily r
 - **WHEN** an invoice is parsed
 - **THEN** the app shows "Live exchange rates · Frankfurter · <rate date>"
 
+### Requirement: Calculated total is explained
+When the total was calculated from the line items because the invoice prints none, the app
+SHALL say so under the table. (F7, F10)
+
+#### Scenario: Calculated total note
+- **WHEN** the parsed result says its total was calculated
+- **THEN** the app shows "The invoice shows no total, so the total is the sum of the line items."
+
+#### Scenario: Printed total
+- **WHEN** the total is the one printed on the invoice
+- **THEN** no such note is shown
+
 ### Requirement: Money format per currency
 Amounts SHALL be shown with their currency symbol and 2 decimals: `$1,234.56`, `1.234,56 €`,
 `£1,234.56`. (F8)
