@@ -44,8 +44,9 @@ The file is sent base64 as `{ type: "document", source: { type: "base64", media_
 
 ### 3. Structured output with `client.messages.parse()` + `zodOutputFormat`
 One Zod schema defines the model output: `{ currency: string | null, currencyEvidence:
-string, lineItems: [{ description, amount }], total: number | null }`. The SDK constrains the response to
-that schema and returns `parsed_output`; we still treat a `null` parse as an error. After
+string, lineItems: [{ description, amount, discount }], total: number | null }`, where
+`discount` is the sum of the discount rows printed for that item (0 when none). The SDK
+constrains the response to that schema and returns `parsed_output`; we still treat a `null` parse as an error. After
 parsing, a currency that does not match `^[A-Z]{3}$` is treated as `null` (unknown), so a
 loose value like "DOLLAR" never reaches the supported-currency check as a real code.
 - *Why:* no free-text JSON parsing; the same schema gives the TypeScript type. Forced
@@ -70,10 +71,11 @@ loose value like "DOLLAR" never reaches the supported-currency check as a real c
 ### 5. Prompt rules for the hard cases
 The system prompt states the rules from the extraction spec in plain words:
 - amounts as plain numbers in the invoice's currency, whatever the printed format;
-- line items are the billed items as printed, each with the amount printed against it; prefer
+- line items are the billed items as printed, each with the amount printed against it and,
+  separately, the discount rows printed for it; the model does not subtract them; the
+  description includes a billing period printed with the item, as "Name (period)"; prefer
   tax-inclusive amounts; tax, shipping and fee rows shown only below the items become line
-  items of their own; breakdown and discount rows that belong to an item, subtotal rows and
-  blank or zero rows are not line items;
+  items of their own; breakdown rows, subtotal rows and blank or zero rows are not line items;
 - the total is the final amount due as printed; if the invoice shows none, or only a blank,
   a dash or zero, return null. The model never calculates it;
 - currency only from a code, symbol or name on the invoice; a lone `$` is USD unless another
@@ -84,7 +86,9 @@ The system prompt states the rules from the extraction spec in plain words:
 
 ### 6. Code does the rest
 After extraction, plain functions:
-1. Drop line items with a zero amount (blank template rows); none left → `NO_LINE_ITEMS`.
+1. Each item keeps its printed amount; a non-zero discount becomes its own row
+   "Discount: <item>" with a negative amount right after it. Drop rows at zero (blank template
+   rows); none left → `NO_LINE_ITEMS`.
 2. `currency === null` → `CURRENCY_UNKNOWN`.
 3. Not in `["USD","EUR","GBP"]` → `CURRENCY_UNSUPPORTED` (message names the code).
 4. Resolve the total: a printed total that is not null and not zero is used as is; otherwise
@@ -115,7 +119,7 @@ first bytes `%PDF-`. The server check is the real one; the browser check is UX o
 ### 9. Layout (FSD-lite, from CLAUDE.md)
 ```
 src/app/page.tsx, layout.tsx, api/parse/route.ts
-src/features/parse-invoice/{ui/{upload-dropzone,invoice-table,invoice-result,invoice-parser}.tsx, model/{use-parse-invoice,check-pdf-file,build-parsed-invoice,types}.ts, server/parse-invoice.ts}
+src/features/parse-invoice/{ui/{upload-dropzone,invoice-table,invoice-result,invoice-parser}.tsx, model/{use-parse-invoice,check-pdf-file,resolve-billed-invoice,build-parsed-invoice,types}.ts, server/parse-invoice.ts}
 src/entities/invoice/{model/schema.ts, server/extract-invoice.ts}
 src/entities/currency/{model/currency.ts, model/convert.ts, server/get-rates.ts, lib/format-money.ts}
 src/shared/{lib/app-error.ts, lib/validate-pdf.ts, config/env.ts}
@@ -141,11 +145,11 @@ verification path; mocking the model would test the mock).
 - ["Live" overstates it: Frankfurter serves ECB daily reference rates, not live ticks] → the
   brief accepts "live/current" and the reference demo says "Live"; we keep the label, always
   show the rate date, and say this plainly in the README.
-- [Lines may not add up to the total (e.g. usage items cancelled by their own discounts)] →
-  shown as printed, never adjusted (spec: Total as printed, calculated when missing); listed
-  in the README as a known limitation.
+- [Lines may not add up to the total (e.g. a discount printed only for the whole invoice)] →
+  shown as extracted, never adjusted (spec: Total as printed, calculated when missing).
+- [The model may attach a discount row to the wrong item] → each discount is shown as its own
+  row right after its item, so a mistake is visible; checked by hand with the sample invoices.
 - [A calculated total is not on the invoice] → used only when the invoice prints no usable
   total, and the UI says so under the table.
-- [Capped API key] → one call per upload, no automatic retries beyond the SDK default, no
-  calls in tests.
+- [Capped API key] → one call per upload, at most one retry, no calls in tests.
 - [Large PDFs are slow] → 10 MB limit and a loading state; the brief accepts slow parses.

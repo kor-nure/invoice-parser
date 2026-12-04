@@ -30,11 +30,10 @@ SHALL NOT adjust any amount. (F11)
 - **THEN** the extracted amount is 19572.00 in EUR
 
 ### Requirement: Line items as printed
-Line items SHALL be the billed items printed on the invoice, each with the amount printed
-against that item. When an item shows both a net and a tax-inclusive amount, the tax-inclusive
-amount SHALL be used. Tax, shipping or fee rows shown only below the items SHALL become line
-items of their own. Breakdown and discount rows that belong to an item, subtotal rows, and rows
-with an empty or zero amount SHALL NOT be line items. (F6, F7)
+Line items SHALL be the billed items printed on the invoice, each with its printed amount. When
+an item shows both a net and a tax-inclusive amount, the tax-inclusive amount SHALL be used.
+Tax, shipping or fee rows shown only below the items SHALL become line items of their own.
+Breakdown rows, subtotal rows and blank or zero rows SHALL NOT be line items. (F6, F7)
 
 #### Scenario: Tax per line
 - **WHEN** the invoice lists each line with a net value, VAT and a total amount
@@ -44,13 +43,25 @@ with an empty or zero amount SHALL NOT be line items. (F6, F7)
 - **WHEN** the invoice lists net lines and one "VAT 20%" row above the total
 - **THEN** the net lines and a "VAT 20%" line item are returned, and they sum to the total
 
-#### Scenario: Items with their own discounts
-- **WHEN** the invoice lists usage items, each followed by a discount row that cancels it, and one paid plan
-- **THEN** each item is one line item with the amount printed for it, and the discount rows are not line items
-
 #### Scenario: Blank and zero rows
 - **WHEN** the item table has blank rows with `0.00` after the real items
 - **THEN** those rows are not line items
+
+### Requirement: Item discounts as their own rows
+A discount printed for an item SHALL follow that item as its own line, "Discount: <item>", with
+a negative amount, so the rows add up. The item itself SHALL keep its printed amount. (F6, F7)
+
+#### Scenario: Items with their own discounts
+- **WHEN** a usage item is printed at 0.02 with its own discount row of -0.02, followed by a plan of 25.00
+- **THEN** the lines are the item at 0.02, "Discount: <item>" at -0.02 and the plan at 25.00
+
+### Requirement: Billing period in the description
+When a billing period or date range is printed with an item, the description SHALL include it
+as "<name> (<period>)". (F6)
+
+#### Scenario: Billing period under the item
+- **WHEN** "Pro Plan" is printed with "May 4 – Jun 3, 2026" under it
+- **THEN** the description is "Pro Plan (May 4 – Jun 3, 2026)"
 
 ### Requirement: Total as printed, calculated when missing
 The total SHALL be the final amount due printed on the invoice, even when the line items do

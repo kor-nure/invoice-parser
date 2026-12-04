@@ -48,12 +48,24 @@
 Sample 01 (scanned, blank rows, empty balance due) returned "no line items"; sample 02 left out
 usage items cancelled by their own discounts. Specs, design §5–§6 and the README were revised first.
 
-- [ ] 9.1 `entities/invoice/server/extract-invoice.ts` and `entities/invoice/model/schema.ts`: update the system prompt and the field descriptions to the new rules (items as printed; no breakdown, discount, subtotal or zero rows; total null when not printed, never calculated by the model). Verify `npm run typecheck` passes and the prompt matches design §5.
-- [ ] 9.2 `features/parse-invoice/model/resolve-total.ts`: drop zero-amount lines and resolve the total (printed non-zero total kept; otherwise the sum of the lines rounded to 2 decimals, flagged as calculated). Verify unit tests: 12+46+1+220+363 with null total → 642 calculated; zero total → 642 calculated; printed 105 over lines summing 100 → 105 not calculated; all-zero lines → no lines left.
-- [ ] 9.3 `parse-invoice.ts`, `build-parsed-invoice.ts` and `types.ts`: use `resolve-total`, add `totalIsCalculated` to the result, raise `NO_LINE_ITEMS` when no lines are left. Verify unit tests for `buildParsedInvoice` carry the flag and `npm run typecheck` passes.
-- [ ] 9.4 `invoice-result.tsx`: show "The invoice shows no total, so the total is the sum of the line items." only when `totalIsCalculated`. Verify in the running app with a mocked result (note shown, and absent with a printed total).
-- [ ] 9.5 README: update known limitations (items as printed, calculated total). Verify `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass.
-- [ ] 9.6 Developer re-tests samples 01 (5 items, total 642.00, calculated), 02 (all billed items, total 25.00), 03 and 04 in the running app. Differences go to README known limitations.
+- [x] 9.1 `entities/invoice/server/extract-invoice.ts` and `entities/invoice/model/schema.ts`: update the system prompt and the field descriptions to the new rules (items as printed; no breakdown, discount, subtotal or zero rows; total null when not printed, never calculated by the model). Verify `npm run typecheck` passes and the prompt matches design §5.
+- [x] 9.2 `features/parse-invoice/model/resolve-billed-invoice.ts` (first named `resolve-total.ts`): drop zero-amount lines and resolve the total (printed non-zero total kept; otherwise the sum of the lines rounded to 2 decimals, flagged as calculated). Verify unit tests: 12+46+1+220+363 with null total → 642 calculated; zero total → 642 calculated; printed 105 over lines summing 100 → 105 not calculated; all-zero lines → no lines left.
+- [x] 9.3 `parse-invoice.ts`, `build-parsed-invoice.ts` and `types.ts`: use `resolve-billed-invoice`, add `totalIsCalculated` to the result, raise `NO_LINE_ITEMS` when no lines are left. Verify unit tests for `buildParsedInvoice` carry the flag and `npm run typecheck` passes.
+- [x] 9.4 `invoice-result.tsx`: show "The invoice shows no total, so the total is the sum of the line items." only when `totalIsCalculated`. Verify in the running app with a mocked result (note shown, and absent with a printed total).
+- [x] 9.5 README: update known limitations (items as printed, calculated total). Verify `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass.
+- [x] 9.6 Developer re-tests samples 01 (5 items, total 642.00, calculated), 02 (all billed items, total 25.00), 03 and 04 in the running app. Differences go to README known limitations.
+
+## 10. Items with their own discount rows, and billing periods (sample 02)
+
+Listing usage items before their discounts made the rows add up to more than the total, and
+showing them after discounts hid every item but Pro Plan. Each item now keeps its printed
+amount, followed by its own discount row; descriptions include the printed billing period.
+
+- [x] 10.1 `schema.ts` and the system prompt: add `discount` per line item (sum of the item's own discount rows, 0 when none); the model returns it without subtracting. Verify `npm run typecheck` passes.
+- [x] 10.2 `resolve-billed-invoice.ts`: each item at its printed amount followed by "Discount: <item>" at the negative discount; drop zero rows. Verify unit tests: usage item 0.02 with -0.02 and plan 25 → three rows adding up to 25; a positive discount value becomes a negative row.
+- [x] 10.3 System prompt and schema: description includes a billing period printed with the item, as "Name (period)". Verify `npm run typecheck` passes.
+- [x] 10.4 README known limitations and `data/TICKET.md` expected result for sample 02. Verify lint, typecheck, tests and build pass.
+- [x] 10.5 Developer re-tests sample 02 (items with discount rows and periods, total 25.00) and 01, 03, 04 for regressions.
 
 ## Workflow follow-up
 
