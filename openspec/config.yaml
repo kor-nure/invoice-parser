@@ -1,0 +1,37 @@
+schema: spec-driven
+
+context: |
+  Take-home assignment for Lexis Solutions: an invoice parser.
+  Requirements live in the brief (confidential, do not copy it into the repo):
+  https://lexis-solutions-interviews.vercel.app/invoice-parser-k7m2qx
+  Requirements are numbered F1–F17 there. Cite them by number in specs and tasks.
+  Time box is 1–2 hours: keep scope to the brief, no extra features.
+  Out of scope: accounts, persistence, batch upload, non-PDF formats, deployment.
+  Supported currencies: USD, EUR, GBP only.
+  The model only extracts data from the PDF; all conversion happens in code with Frankfurter rates.
+  Sample PDFs are in ../data/sample-invoices/ (outside the repo); use them to verify behavior.
+  Engineering rules are in CLAUDE.md; follow them.
+
+rules:
+  proposal:
+    - Keep it short; list which F-numbers the change covers
+    - Always state what is out of scope
+  specs:
+    - One spec per capability; name capabilities in kebab-case
+    - Each requirement names its F-number(s) from the brief
+    - Each error case gets its own scenario with the exact user-visible outcome
+  design:
+    - Explain why the model only extracts and code converts
+    - Note any decision that differs from the brief, with a reason
+  tasks:
+    - Small tasks, each verifiable on its own
+    - End with verification against every sample PDF in ../data/sample-invoices/
+
+operations:
+  apply:
+    guidance:
+      - Run lint, the type check and the build before marking a task done
+      - Verify behavior in the running app, not only by reading the code
+  archive:
+    guidance:
+      - Make sure README decisions still match the archived specs
