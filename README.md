@@ -159,7 +159,7 @@ Files in `server/` folders import `server-only`, so they cannot end up in the br
   [OpenSpec](https://github.com/Fission-AI/OpenSpec) for spec-driven development.
 - **Workflow**, followed for the whole feature (and written down in `CLAUDE.md` for the agent):
   1. **Propose.** `/openspec-propose` produced the proposal, four capability specs, the design
-     and the task list in `openspec/changes/add-invoice-parser/`. Opus.
+     and the task list, now archived in `openspec/changes/archive/2026-12-04-add-invoice-parser/`. Opus.
   2. **Review the spec.** I checked the spec against the assignment requirement by requirement,
      and the gaps found were fixed before any code (lines that do not add up, a timeout on the
      model call, invalid currency values from the model).
