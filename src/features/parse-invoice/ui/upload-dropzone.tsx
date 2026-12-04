@@ -54,7 +54,7 @@ export function UploadDropzone({ isLoading, onFile }: UploadDropzoneProps) {
         isDragging
           ? "border-zinc-900 bg-zinc-100 dark:border-zinc-100 dark:bg-zinc-900"
           : "border-zinc-300 bg-white hover:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:border-zinc-500",
-        isLoading ? "pointer-events-none opacity-80" : "",
+        isLoading ? "cursor-progress opacity-80" : "",
       ].join(" ")}
     >
       <input

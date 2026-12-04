@@ -67,6 +67,15 @@ describe("resolveBilledInvoice", () => {
     expect(result.lineItems[1]).toEqual({ description: "Discount: A", amount: -2.5 });
   });
 
+  it("drops a zero item together with its discount, leaving no orphan discount row", () => {
+    const result = resolveBilledInvoice({
+      lineItems: [item("Free item", 0, -5), item("Plan", 25)],
+      total: 25,
+    });
+
+    expect(result.lineItems).toEqual([{ description: "Plan", amount: 25 }]);
+  });
+
   it("keeps amounts without a discount exactly as printed", () => {
     const result = resolveBilledInvoice({ lineItems: [item("A", 0.00002919)], total: 1 });
 

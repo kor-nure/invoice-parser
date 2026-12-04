@@ -67,8 +67,18 @@ amount, followed by its own discount row; descriptions include the printed billi
 - [x] 10.4 README known limitations and `data/TICKET.md` expected result for sample 02. Verify lint, typecheck, tests and build pass.
 - [x] 10.5 Developer re-tests sample 02 (items with discount rows and periods, total 25.00) and 01, 03, 04 for regressions.
 
+## 11. Code review fixes
+
+A fresh reviewer agent read the diff against the specs.
+
+- [x] 11.1 Drop zone: keep drag handlers active while loading, so a second drop is ignored instead of opening the PDF in the tab. Verify in the running app.
+- [x] 11.2 `format-money.ts`: `signDisplay: "negative"`, so an amount rounding to zero never shows "-$0.00". Verify unit test.
+- [x] 11.3 `resolve-billed-invoice.ts`: drop zero items before adding discount rows, so no orphan "Discount:" row remains. Verify unit test.
+- [x] 11.4 Route: refuse a `Content-Length` far over 10 MB before reading the body. Verify with `curl` (413).
+- [x] 11.5 Specs: zero total always counts as no total; all amounts rounded to 2 decimals for display. Design §7, §8, §10 and README error table updated. Verify `openspec validate --strict`.
+- [x] 11.6 Cleanup: typed error parsing in the client hook, one unused export removed. Verify lint, typecheck, tests and build pass.
+
 ## Workflow follow-up
 
-- Code review of the diff by a fresh agent; fix and re-test.
 - Archive the change with `/openspec-archive-change` and check README still matches the specs.
 - Commit.

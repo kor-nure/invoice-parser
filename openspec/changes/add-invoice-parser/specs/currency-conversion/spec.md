@@ -34,8 +34,8 @@ returned by Frankfurter SHALL be kept for display. (F12, F13)
 
 ### Requirement: Conversion in code, source untouched
 Each amount SHALL be converted with the fetched rate by the application, never by the model.
-The source currency amounts SHALL be shown exactly as extracted. Converted amounts SHALL be
-rounded to 2 decimals for display only. (F8, F12)
+Source currency amounts SHALL be used exactly as extracted. All amounts SHALL be rounded to 2
+decimals for display only, and an amount that rounds to zero SHALL show no minus sign. (F8, F12)
 
 #### Scenario: Convert a line
 - **GIVEN** an invoice in USD with a line of 100.00 and a USD→EUR rate of 0.9234

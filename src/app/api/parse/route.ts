@@ -3,6 +3,8 @@ import type { ParseErrorBody } from "@/features/parse-invoice/model/types";
 import { AppError } from "@/shared/lib/app-error";
 import { MAX_FILE_SIZE_BYTES } from "@/shared/lib/validate-pdf";
 
+const MULTIPART_OVERHEAD_BYTES = 64 * 1024;
+
 export async function POST(request: Request) {
   try {
     const file = await readUploadedFile(request);
@@ -15,6 +17,12 @@ export async function POST(request: Request) {
 }
 
 async function readUploadedFile(request: Request): Promise<File> {
+  const contentLength = Number(request.headers.get("content-length"));
+
+  if (contentLength > MAX_FILE_SIZE_BYTES + MULTIPART_OVERHEAD_BYTES) {
+    throw new AppError("FILE_TOO_LARGE");
+  }
+
   let file: FormDataEntryValue | null;
 
   try {

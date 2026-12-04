@@ -65,9 +65,9 @@ as "<name> (<period>)". (F6)
 
 ### Requirement: Total as printed, calculated when missing
 The total SHALL be the final amount due printed on the invoice, even when the line items do
-not add up to it. When the invoice prints no usable total (missing, blank, a dash, or zero
-while the line items are not zero), the total SHALL be the sum of the line items, rounded to 2
-decimals, and the result SHALL say that it was calculated. (F7)
+not add up to it. When the invoice prints no usable total (missing, blank, a dash or zero), the
+total SHALL be the sum of the line items, rounded to 2 decimals, and the result SHALL say that
+it was calculated. (F7)
 
 #### Scenario: Lines do not add up
 - **WHEN** the extracted lines sum to 100.00 and the invoice prints a total of 105.00

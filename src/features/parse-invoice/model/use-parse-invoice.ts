@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { checkPdfFile } from "@/features/parse-invoice/model/check-pdf-file";
-import type { ParsedInvoice } from "@/features/parse-invoice/model/types";
+import type { ParseErrorBody, ParsedInvoice } from "@/features/parse-invoice/model/types";
 import { getErrorMessage, NETWORK_ERROR_MESSAGE } from "@/shared/lib/app-error";
 
 type ParseState =
@@ -12,17 +12,9 @@ type ParseState =
   | { status: "error"; message: string };
 
 function readErrorMessage(payload: unknown): string {
-  if (typeof payload === "object" && payload !== null && "error" in payload) {
-    const { error } = payload;
+  const message = (payload as Partial<ParseErrorBody> | null)?.error?.message;
 
-    if (typeof error === "object" && error !== null && "message" in error) {
-      if (typeof error.message === "string") {
-        return error.message;
-      }
-    }
-  }
-
-  return getErrorMessage("INTERNAL");
+  return typeof message === "string" ? message : getErrorMessage("INTERNAL");
 }
 
 export function useParseInvoice() {

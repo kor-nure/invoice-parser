@@ -26,6 +26,7 @@ ANTHROPIC_API_KEY=your-key-here
 ```
 
 `.env.local` is ignored by git. The key is read only on the server and is never sent to the browser.
+Without it, every upload fails with "Something went wrong" and the server logs the reason.
 
 ```bash
 npm run dev
@@ -123,7 +124,7 @@ Files in `server/` folders import `server-only`, so they cannot end up in the br
 | Not a PDF | Only PDF files are supported. |
 | Over 10 MB | The file is too large. The limit is 10 MB. |
 | Empty or unreadable PDF | We could not read this PDF. Try another file. |
-| No line items or total | We could not find invoice line items in this PDF. |
+| No line items | We could not find invoice line items in this PDF. |
 | Currency not stated | Could not identify the invoice currency. |
 | Currency not USD, EUR or GBP | This invoice is in JPY. Only USD, EUR and GBP are supported. |
 | Model fails or times out | Invoice reading failed. Please try again. |

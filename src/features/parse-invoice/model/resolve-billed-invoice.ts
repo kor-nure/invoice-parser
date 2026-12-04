@@ -39,8 +39,8 @@ export function resolveBilledInvoice({
   total,
 }: ResolveBilledInvoiceInput): BilledInvoice {
   const billedLines = lineItems
-    .flatMap(toBilledLines)
-    .filter((line) => line.amount !== 0);
+    .filter((line) => line.amount !== 0)
+    .flatMap(toBilledLines);
 
   if (total !== null && total !== 0) {
     return { lineItems: billedLines, total, totalIsCalculated: false };

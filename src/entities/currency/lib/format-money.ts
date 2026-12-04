@@ -15,6 +15,7 @@ function getFormatter(currency: SupportedCurrency): Intl.NumberFormat {
     formatter = new Intl.NumberFormat(LOCALE_BY_CURRENCY[currency], {
       style: "currency",
       currency,
+      signDisplay: "negative",
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });

@@ -108,13 +108,14 @@ A small `AppError` with a `code` (`INVALID_FILE_TYPE`, `FILE_TOO_LARGE`, `UNREAD
 `NO_LINE_ITEMS`, `CURRENCY_UNKNOWN`, `CURRENCY_UNSUPPORTED`, `EXTRACTION_FAILED`,
 `RATES_FAILED`, `INTERNAL`) and the user message from the specs. Services throw it; the route
 maps it to `{ error: { code, message } }` with a status (400/413/422/502/500). Anthropic SDK
-errors are mapped by type: `BadRequestError` on the document → `UNREADABLE_PDF`; others →
-`EXTRACTION_FAILED`. The browser maps fetch failures to the network message.
+errors are mapped by type: a `BadRequestError` whose message mentions the PDF (`/pdf/i`) →
+`UNREADABLE_PDF`; others → `EXTRACTION_FAILED`. The API has no separate error code for a bad
+document, so this is a heuristic. A missing `ANTHROPIC_API_KEY` → `INTERNAL`. The browser maps fetch failures to the network message.
 - *Why:* every failure in F15–F17 has exactly one place that decides its message.
 
 ### 8. File checks on both sides
-Browser: extension/type and size before upload (fast feedback). Server: size ≤ 10 MB, non-empty,
-first bytes `%PDF-`. The server check is the real one; the browser check is UX only.
+Browser: extension/type and size before upload (fast feedback). Server: a `Content-Length` far
+over 10 MB is refused before the body is read; then size ≤ 10 MB, non-empty, first bytes `%PDF-`. The server check is the real one; the browser check is UX only.
 
 ### 9. Layout (FSD-lite, from CLAUDE.md)
 ```
@@ -129,7 +130,8 @@ the feature (`features/parse-invoice`), not in an entity: they combine invoice a
 and entities must not import each other (layers only import from the layers below them).
 
 ### 10. Tests
-Vitest for the pure code only: `convert`, `validate-pdf`, `format-money`, error mapping. The
+Vitest for the pure code only: app errors, `validate-pdf`, currency, `convert`, `format-money`,
+the model-output schema, `check-pdf-file`, `resolve-billed-invoice` and `build-parsed-invoice`. The
 model call and Frankfurter are checked by hand with the sample PDFs (the brief's own
 verification path; mocking the model would test the mock).
 

@@ -27,4 +27,9 @@ describe("formatMoney", () => {
   it("formats negative amounts", () => {
     expect(formatMoney(-5, "USD")).toBe("-$5.00");
   });
+
+  it("never shows a minus sign on an amount that rounds to zero", () => {
+    expect(formatMoney(-0, "USD")).toBe("$0.00");
+    expect(formatMoney(-0.001, "GBP")).toBe("£0.00");
+  });
 });
